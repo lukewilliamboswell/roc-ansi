@@ -51,10 +51,11 @@ main! = |_args| {
 # Each script names the tooling compiler, and Blueprint.roc is the authority:
 # someone who runs a script with another `roc` is then told why it misbehaves.
 # The shared roc-policy utility checks this, and that every script dependency
-# is declared under RocPackages.
+# is declared under RocPackages. The shared release workflow checks out its own
+# scripts into .roc-automation/, which are not this repository's.
 check_compiler_pins! = || {
 	Script.section!("Compiler pins")?
-	Script.command("roc-policy").run!(["check-pins", "--root", "."])
+	Script.command("roc-policy").run!(["check-pins", "--root", ".", "--exclude", ".roc-automation/**"])
 }
 
 check_scripts! = |roc_stable| {
