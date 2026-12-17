@@ -30,7 +30,7 @@ at a full commit SHA. The shared workflow owns the jobs; this repository owns
 its package, examples, `tests/spec.json`, notes and the Blueprint tasks the
 workflow calls: `check`, `prepare-sbom`, `install-snippet` and `docs-path`.
 The required status checks are `Release / Build and test the source` and
-`Release / Test the release candidate`.
+`Release / Test the release candidate (ubuntu-24.04)`.
 
 The package is pure Roc, so CI uses Linux without Nix. The local setup action
 pins the reviewed roc-automation revision and selects the Blueprint release
