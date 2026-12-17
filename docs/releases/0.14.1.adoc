@@ -1,0 +1,16 @@
+= roc-ansi 0.14.1
+
+The five published examples use basic-cli 0.29.0 and work with Roc nightly
+`nightly-2026-12-16-0107675`. Nightlies from `nightly-2026-12-11-af5c961`
+reject a shadowed name in basic-cli 0.28.1, so `roc check` and `roc build`
+exit with an error on every 0.14.0 example. Package APIs and example output
+are unchanged.
+
+== Use this release
+
+[source,roc]
+----
+app [main!] {
+    ansi: "{package-url}",
+}
+----

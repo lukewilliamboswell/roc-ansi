@@ -154,13 +154,13 @@ core_version = |value|
 		_ => Bool.False
 	}
 
-url = "https://github.com/lukewilliamboswell/roc-ansi/releases/download/0.14.0/Abc123.tar.zst"
+sample_url = "https://github.com/lukewilliamboswell/roc-ansi/releases/download/0.14.0/Abc123.tar.zst"
 
 expect Release.valid_version("0.14.0") and Release.valid_version("1.0.0-rc.1")
 expect !Release.valid_version("0.14") and !Release.valid_version("v0.14.0") and !Release.valid_version("0.14.0-") and !Release.valid_version("0.14.0/x") and !Release.valid_version("latest")
 expect Release.valid_docs_version("0.14.0") and !Release.valid_docs_version("1.0.0-rc.1")
 expect Release.valid_bundle_file("Abc123.tar.zst") and !Release.valid_bundle_file("../Abc123.tar.zst") and !Release.valid_bundle_file(".tar.zst") and !Release.valid_bundle_file("Abc123.tar.gz")
-expect Release.bundle_url("0.14.0", "Abc123.tar.zst") == Ok(url)
+expect Release.bundle_url("0.14.0", "Abc123.tar.zst") == Ok(sample_url)
 expect Release.bundle_url("latest", "Abc123.tar.zst") == Err(InvalidVersion("latest"))
 expect Release.bundle_url("0.14.0", "a/b.tar.zst") == Err(InvalidBundleFile("a/b.tar.zst"))
 expect Release.examples_archive("0.14.0") == "roc-ansi-examples-0.14.0.zip"
@@ -174,7 +174,7 @@ expect Release.find_docs_archive("0.7.0", ["Abc123.tar.zst"]) == Missing and Rel
 expect Release.valid_docs_entry("0.14.0", "0.14.0/index.html") and Release.valid_docs_entry("0.14.0", "0.14.0/ANSI/") and Release.valid_docs_entry("0.14.0", "0.14.0")
 expect !Release.valid_docs_entry("0.14.0", "../escape") and !Release.valid_docs_entry("0.14.0", "/escape") and !Release.valid_docs_entry("0.14.0", "0.14.0/../../escape")
 expect !Release.valid_docs_entry("0.14.0", "0.13.0/index.html") and !Release.valid_docs_entry("0.14.0", "0.14.0//index.html") and !Release.valid_docs_entry("0.14.0", "0.14.0/a\\b") and !Release.valid_docs_entry("0.14.0", "")
-expect Release.install_snippet("0.14.0", url, "roc-ansi-examples-0.14.0.zip").contains("\tansi: \"${url}\",\n")
-expect Release.install_snippet("0.14.0", url, "roc-ansi-examples-0.14.0.zip").contains("* https://lukewilliamboswell.github.io/roc-ansi/0.14.0/[API reference]\n* https://github.com/lukewilliamboswell/roc-ansi/releases/download/0.14.0/roc-ansi-examples-0.14.0.zip[Examples]")
+expect Release.install_snippet("0.14.0", sample_url, "roc-ansi-examples-0.14.0.zip").contains("\tansi: \"${sample_url}\",\n")
+expect Release.install_snippet("0.14.0", sample_url, "roc-ansi-examples-0.14.0.zip").contains("* https://lukewilliamboswell.github.io/roc-ansi/0.14.0/[API reference]\n* https://github.com/lukewilliamboswell/roc-ansi/releases/download/0.14.0/roc-ansi-examples-0.14.0.zip[Examples]")
 expect Release.newest_first(["0.9.0", "0.13.1", "0.10.0", "0.13.0"]) == ["0.13.1", "0.13.0", "0.10.0", "0.9.0"]
 expect Release.api_versions(["0.9.0", "0.10.0"]) == "* https://lukewilliamboswell.github.io/roc-ansi/main/[main], which is not released yet\n* https://lukewilliamboswell.github.io/roc-ansi/0.10.0/[0.10.0]\n* https://lukewilliamboswell.github.io/roc-ansi/0.9.0/[0.9.0]\n"

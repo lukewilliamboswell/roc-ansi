@@ -14,9 +14,25 @@
 # configuration compiler independently of these environment inputs.
 app [config] { pf: platform "https://github.com/lukewilliamboswell/roc-blueprint/releases/download/0.12.0/GSb71LxYHqLohZz8jMfawWEwQcyev9ZdVC26sfsDwfq8.tar.zst" }
 
-import pf.Recipes
 import pf.Config
 import pf.System
+
+# A final release of the Roc compiler from roc-lang/roc, named by its version,
+# as in `0.1.0`. The archive is kept whole: on macOS `roc` links with the
+# `darwin` directory beside it.
+roc_release : Str -> (System -> Config.Download)
+roc_release = |version|
+	|system| {
+		build = match system {
+			"x86_64-linux" => "linux_x86_64"
+			"aarch64-linux" => "linux_arm64"
+			"aarch64-darwin" => "macos_apple_silicon"
+			"x86_64-darwin" => "macos_x86_64"
+			_ => return Unavailable
+		}
+		top = "roc-${build}-${version}"
+		Archive("https://github.com/roc-lang/roc/releases/download/${version}/${top}.tar.gz", TarGz, "${top}/roc")
+	}
 
 docs_renderer : System -> Config.Download
 docs_renderer = |system| match system {
@@ -42,11 +58,11 @@ config = [
 	Environment(
 		"dev",
 		[
-			Programs([Fetch("roc-stable", Recipes.roc_nightly("nightly-2026-11-18-a520eed"))]),
+			Programs([Fetch("roc-stable", roc_release("0.1.0"))]),
 			# Every bundle the scripts depend on, including dependencies of
 			# dependencies: `roc-stable deps scripts/check_all.roc` lists them.
 			RocPackages([
-				"https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst",
+				"https://github.com/roc-lang/basic-cli/releases/download/0.29.0/9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC.tar.zst",
 				"https://github.com/roc-lang/http/releases/download/1.0.0/6ZUwqYhCS8PU9Mo6MF7oV82ET2o7KYb57CLKDq4cq4sS.tar.zst",
 			]),
 			# Programs the scripts start.

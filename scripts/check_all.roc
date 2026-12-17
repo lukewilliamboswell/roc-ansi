@@ -1,7 +1,7 @@
 #!/usr/bin/env roc-stable
 app [main!] {
-	cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst",
-	roc: "nightly-2026-11-18-a520eed",
+	cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.29.0/9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC.tar.zst",
+	roc: "0.1.0",
 }
 
 import cli.Env
@@ -66,7 +66,7 @@ check_compiler_pins! = || {
 	}
 	tag = match Headers.stable_tag(Path.read_utf8!("Blueprint.roc")?) {
 		Ok(value) => value
-		Err(NoStableCompiler) => return Script.fail!("Blueprint.roc does not name roc-stable with Fetch(\"roc-stable\", Recipes.roc_nightly(\"<tag>\"))")
+		Err(NoStableCompiler) => return Script.fail!("Blueprint.roc does not name roc-stable with Fetch(\"roc-stable\", roc_release(\"<version>\"))")
 	}
 	for file in Files.roc_sources!("scripts")?.keep_if(|script| Headers.is_app(script.source)) {
 		if Headers.roc_pin(file.source) != Ok(tag) {
