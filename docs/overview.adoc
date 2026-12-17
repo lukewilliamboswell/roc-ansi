@@ -58,8 +58,8 @@ xref:examples.adoc#learn-from-the-examples[Learn from the examples].
 
 == Compatibility
 
-Roc has no stable release yet, so a roc-ansi release is built and tested with
-one nightly compiler, named in its release notes. The latest release is tested
+roc-ansi follows Roc's nightly compiler. Each release is built and tested with
+one nightly, named in its release notes. The latest release is tested
 against the latest nightly every day, and a failure is fixed by a patch
 release. Use the latest release with a current
 https://github.com/roc-lang/nightlies/releases[nightly].

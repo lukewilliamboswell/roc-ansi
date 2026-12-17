@@ -33,8 +33,8 @@ The required status checks are `Release / Build and test the source` and
 `Release / Test the release candidate`.
 
 The package is pure Roc, so CI uses Linux without Nix. The local setup action
-pins the reviewed roc-automation revision and selects Blueprint 0.12.0 from the platform
-URL. The shared installer verifies and caches the CLI by release, system and
+pins the reviewed roc-automation revision and selects the Blueprint release
+from the platform URL. The shared installer verifies and caches the CLI by release, system and
 executable digest. Blueprint embeds its configuration compiler; the separate
 `roc-stable` script compiler is pinned to a Roc release, and the package nightly floats.
 
@@ -80,20 +80,21 @@ aggregate result artifacts on the completed run.
 
 == Update the tooling
 
-Nothing updates the tooling automatically. Each of these is a pull request.
+Dependabot proposes new full SHAs for pinned actions and shared workflows each
+week. Every other tooling change is a pull request made by hand, following the
+https://lukewilliamboswell.github.io/roc-automation/maintenance.html[shared maintenance procedures].
 
 Refresh the lock:: Run `blueprint update` and commit `Blueprint.lock`.
-Change the tooling compiler:: Change the version in `Fetch("roc-stable", roc_release(...))` in
+Change the tooling compiler:: Change the version in `Fetch("roc-stable", Recipes.roc_release(...))` in
 `Blueprint.roc` and the `roc` field of every script to the same Roc release,
 such as `0.1.0`. The check fails until they agree. Run
 `blueprint update roc-stable` and fix any script the new compiler breaks.
-Upgrade Blueprint:: Change the platform URL at the top of `Blueprint.roc`, and
-the pinned shared setup action in `.github/actions/setup-blueprint/action.yml`.
-Use a shared revision that records that release's checksums, or supply reviewed
-`sha256-*` overrides in the local action when adopting a release ahead of its
-registry. Remove overrides when the shared registry covers the release.
-Run `blueprint update` and review `blueprint lock show --json` (format 2)
-as well as the lock diff.
+Upgrade Blueprint:: Change the platform URL at the top of `Blueprint.roc` and
+the release in the `sbom_binary` recipe's `blueprint-sbom-<system>-<version>`
+asset name. Pin every roc-automation reference to one revision whose
+`actions/setup-blueprint/releases.json` and `sbom-tools.json` record that
+release. Run `blueprint update`, then compare every entry of
+`blueprint lock show --json` with the digest GitHub publishes for its asset.
 Update a script dependency:: Change its URL in every script header and under
 `RocPackages` in `Blueprint.roc`. Task-only Roc bundles are content-addressed
 and are not recorded in the lock.

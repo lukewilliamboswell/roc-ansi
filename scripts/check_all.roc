@@ -66,7 +66,7 @@ check_compiler_pins! = || {
 	}
 	tag = match Headers.stable_tag(Path.read_utf8!("Blueprint.roc")?) {
 		Ok(value) => value
-		Err(NoStableCompiler) => return Script.fail!("Blueprint.roc does not name roc-stable with Fetch(\"roc-stable\", roc_release(\"<version>\"))")
+		Err(NoStableCompiler) => return Script.fail!("Blueprint.roc does not name roc-stable with Fetch(\"roc-stable\", Recipes.roc_release(\"<version>\"))")
 	}
 	for file in Files.roc_sources!("scripts")?.keep_if(|script| Headers.is_app(script.source)) {
 		if Headers.roc_pin(file.source) != Ok(tag) {
