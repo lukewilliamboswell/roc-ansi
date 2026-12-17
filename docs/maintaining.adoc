@@ -36,7 +36,7 @@ The package is pure Roc, so CI uses Linux without Nix. The local setup action
 pins the reviewed roc-automation revision and selects Blueprint 0.12.0 from the platform
 URL. The shared installer verifies and caches the CLI by release, system and
 executable digest. Blueprint embeds its configuration compiler; the separate
-`roc-stable` script compiler remains pinned, and the package nightly floats.
+`roc-stable` script compiler is pinned to a Roc release, and the package nightly floats.
 
 Downloaded utilities and compiler archives use Blueprint's verified artifact
 cache, keyed by workflow, job, Blueprint release and lock. Extracted trees are
@@ -83,10 +83,10 @@ aggregate result artifacts on the completed run.
 Nothing updates the tooling automatically. Each of these is a pull request.
 
 Refresh the lock:: Run `blueprint update` and commit `Blueprint.lock`.
-Change the tooling compiler:: Change the tag in `Fetch("roc-stable", Recipes.roc_nightly(...))` in
-`Blueprint.roc` and the `roc` field of every script to the same nightly. The
-check fails until they agree. Run `blueprint update roc-stable` and fix any
-script the new compiler breaks.
+Change the tooling compiler:: Change the version in `Fetch("roc-stable", roc_release(...))` in
+`Blueprint.roc` and the `roc` field of every script to the same Roc release,
+such as `0.1.0`. The check fails until they agree. Run
+`blueprint update roc-stable` and fix any script the new compiler breaks.
 Upgrade Blueprint:: Change the platform URL at the top of `Blueprint.roc`, and
 the pinned shared setup action in `.github/actions/setup-blueprint/action.yml`.
 Use a shared revision that records that release's checksums, or supply reviewed

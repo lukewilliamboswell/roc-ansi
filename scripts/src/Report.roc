@@ -83,7 +83,7 @@ separated = |digits, grouped|
 		_ => Str.from_utf8_lossy(digits.concat(grouped))
 	}
 
-steps = [
+sample_steps = [
 	{ name: "build animals", outcome: Pass, ms: 6_870 },
 	{ name: "animals", outcome: Pass, ms: 12 },
 	{ name: "colors", outcome: Fail, ms: 1_204 },
@@ -97,6 +97,6 @@ expect Report.line({ index: 3, total: 20, width: 8, colour: Bool.False }, { name
 expect Report.line({ index: 12, total: 20, width: 8, colour: Bool.False }, { name: "animals", outcome: Pass, ms: 12 }) == " [12/20] animals .... PASS        12ms"
 expect Report.line({ index: 1, total: 4, width: 4, colour: Bool.False }, { name: "menu", outcome: Skip("needs a terminal"), ms: 0 }) == " [1/4] menu ... SKIP              needs a terminal"
 expect Report.line({ index: 1, total: 1, width: 1, colour: Bool.True }, { name: "a", outcome: Pass, ms: 1 }) == " [1/1] a ... \u(001b)[32mPASS\u(001b)[0m         1ms"
-expect !Report.passed(steps) and Report.passed(steps.keep_if(|step| step.name != "colors")) and Report.passed([])
-expect Report.summary(steps, 10_312) == "Skipped\n  menu: compiler bug, roc-lang/roc#1234\n\nSummary: 2 passed, 1 failed, 1 skipped in 10_312ms\nSlowest: build animals 6_870ms, colors 1_204ms, animals 12ms"
+expect !Report.passed(sample_steps) and Report.passed(sample_steps.keep_if(|step| step.name != "colors")) and Report.passed([])
+expect Report.summary(sample_steps, 10_312) == "Skipped\n  menu: compiler bug, roc-lang/roc#1234\n\nSummary: 2 passed, 1 failed, 1 skipped in 10_312ms\nSlowest: build animals 6_870ms, colors 1_204ms, animals 12ms"
 expect Report.summary([{ name: "a", outcome: Pass, ms: 5 }], 5) == "Summary: 1 passed, 0 failed, 0 skipped in 5ms\nSlowest: a 5ms"
