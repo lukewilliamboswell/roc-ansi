@@ -30,6 +30,13 @@ sbom_binary = |system| match system {
 	_ => Unavailable
 }
 
+# Checks compiler pins and script dependency headers, from a roc-automation tools release.
+policy_checker : System -> Config.Download
+policy_checker = |system| match system {
+	"x86_64-linux" | "aarch64-linux" | "aarch64-darwin" => File("https://github.com/lukewilliamboswell/roc-automation/releases/download/tools-0.14.0/roc-policy-${system.to_str()}")
+	_ => Unavailable
+}
+
 # The utility behind the shared release workflow, from a roc-automation tools release.
 release_package : System -> Config.Download
 release_package = |system| match system {
@@ -42,7 +49,7 @@ config = [
 	Environment(
 		"dev",
 		[
-			Programs([Fetch("roc-stable", Recipes.roc_release("0.1.0"))]),
+			Programs([Fetch("roc-stable", Recipes.roc_release("0.1.0")), Fetch("roc-policy", policy_checker)]),
 			# Every bundle the scripts depend on, including dependencies of
 			# dependencies: `roc-stable deps scripts/check_all.roc` lists them.
 			RocPackages([

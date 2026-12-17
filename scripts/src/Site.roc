@@ -1,5 +1,4 @@
 import cli.Path
-import DocsArchive
 import Files
 import Html
 import Release
@@ -8,20 +7,19 @@ import Script
 ## The API reference on the GitHub Pages site.
 ##
 ## The shared build-docs action renders the manual in `docs/` into a
-## directory. This adds the generated API documentation beside it: fresh docs
-## for the working tree under `main/`, and the archived docs of each release
-## under its version, where they have always been published.
+## directory, and in CI the shared restore-release-docs action mounts each
+## release's archived API docs beside it under its version. This adds fresh
+## docs for the working tree under `main/` and rewrites every API page.
 Site := [].{
 
 	## Generate the API documentation of the working tree into `output`.
 	docs! = |roc, output|
 		roc.run!(["docs", "package/main.roc", "--output=${Path.display(output)}"])
 
-	## Add the API documentation to the site in `output` with `roc`, creating
-	## that directory when no manual has been rendered into it. `releases`
-	## says whether to restore archived docs from release assets, which needs
-	## network access: `FetchReleaseDocs` or `SkipReleaseDocs`.
-	assemble! = |roc, output, releases| {
+	## Add the API documentation of the working tree to the site in `output`
+	## with `roc`, creating that directory when no manual has been rendered
+	## into it.
+	assemble! = |roc, output| {
 		Path.create_all!(output)?
 		# build-docs copies this from docs/ too; a site without the manual needs it.
 		stylesheet = Path.join(output, "docs-site.css")
@@ -29,17 +27,10 @@ Site := [].{
 			Path.copy!("docs/docs-site.css", stylesheet)?
 		}
 		# Only what an earlier run of this script added is replaced.
-		for earlier in Path.list!(output)? {
-			if is_api_directory(Script.file_name(earlier)?) {
-				Path.delete_all!(earlier)?
-			}
-		}
-		match releases {
-			FetchReleaseDocs => DocsArchive.fetch!(output)?
-			SkipReleaseDocs => {}
-		}
-
 		main_docs = Path.join(output, "main")
+		if Path.exists!(main_docs)? {
+			Path.delete_all!(main_docs)?
+		}
 		roc
 			.cmd(["docs", "package/main.roc", "--output=${Path.display(main_docs)}"])
 			.env("ROC_DOCS_URL_ROOT", "${Html.base_path}/main")

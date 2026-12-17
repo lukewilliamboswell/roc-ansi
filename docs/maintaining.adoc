@@ -177,18 +177,22 @@ notes file.
 == How the site is put together
 
 The site is this manual, rendered by the shared build-docs action, with the
-API reference added beside it by `blueprint run site`:
+API reference beside it. Generated documentation is never committed.
 
-* `main/` holds fresh API documentation for the working tree.
-* Each release's API documentation sits under its version, such as `0.13.1/`,
-  restored from the archive that release attached. Its address keeps working
-  without its HTML being stored in Git, and generated documentation is never
-  committed.
+* Each release from 0.13.2 attached its API documentation as
+  `roc-ansi-docs-<version>.zip`. The shared
+  https://lukewilliamboswell.github.io/roc-automation/actions.html#restore-release-docs[`restore-release-docs`]
+  action verifies each archive's size and SHA-256 and mounts it under its
+  version, such as `0.14.0/`, beside the manual in `.docs-out/pages`.
+* `blueprint run site` adds fresh API documentation for the working tree under
+  `main/`, and rewrites every API page to match the manual.
 
-The manual leads with the latest release: its first program, its API reference
-and its examples archive. Those parts are written by
-`blueprint run install-snippet` before the manual is rendered, because a bundle
-URL holds a hash nobody can write by hand.
+`blueprint run install-snippet` runs before the manual is rendered. It writes
+the parts of the manual that name the latest release, its first program, API
+reference and examples archive, because a bundle URL holds a hash nobody can
+write by hand. It also writes the version list and the restore plan,
+`.release-docs.json`, from the same list of published releases, so every
+version the manual links has its API reference on the site.
 
 `docs.yml` builds the site on every pull request and deploys it from `main`
 and after a final release is published, since a release changes which one is

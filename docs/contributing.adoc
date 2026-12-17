@@ -193,8 +193,8 @@ released into `docs/generated/`, which needs `gh` to be authenticated. The
 second renders HTML and chapter Markdown into `.docs-out/site`, and the PDF
 into `.docs-out/roc-ansi.pdf`. The last adds the
 API reference for `main` and serves the site on a free port, or the one named
-by `SITE_PORT`; with `FETCH_RELEASE_DOCS=1` it also restores the API reference
-of every release.
+by `SITE_PORT`. Released versions' API reference is restored only by the
+`Documentation` workflow.
 
 == Write documentation
 
