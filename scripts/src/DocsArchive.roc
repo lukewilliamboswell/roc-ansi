@@ -62,13 +62,13 @@ DocsArchive := [].{
 		for line in Text.lines(listing) {
 			release : { tag : Str, assets : List({ name : Str, url : Str, digest : Str }) }
 			release = Json.parse(line).map_err(|_| UnreadableReleaseListing(line))?
-			restore_release!(gh, release, output)?
+			restore_release!(release, output)?
 		}
 		Ok({})
 	}
 }
 
-restore_release! = |gh, release, output| {
+restore_release! = |release, output| {
 	version = release.tag
 	if !Release.valid_docs_version(version) {
 		return Ok({})
@@ -88,7 +88,9 @@ restore_release! = |gh, release, output| {
 	}
 	Env.with_temp_dir!(
 		|temporary| {
-			_ = gh.capture!(["release", "download", OsStr.from_str(version), "--repo", OsStr.from_str(Release.repository), "--pattern", OsStr.from_str(asset_name), "--dir", Path.to_os_str(temporary)], ".", [])?
+			# Roc 0.1.0 crashes with SIGSEGV running a command captured into
+			# this closure, so the command is made here.
+			_ = Script.command("gh").capture!(["release", "download", OsStr.from_str(version), "--repo", OsStr.from_str(Release.repository), "--pattern", OsStr.from_str(asset_name), "--dir", Path.to_os_str(temporary)], ".", [])?
 			archive = Path.join(temporary, asset_name)
 			if asset.digest != "" and asset.digest != "sha256:${sha256!(archive)?}" {
 				return Script.fail!("documentation digest mismatch for ${version}")
