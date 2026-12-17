@@ -111,6 +111,21 @@
       "reason": "Development, checking or documentation tooling; no code from this input is included in the Roc source bundle."
     },
     {
+      "input": "program:roc-policy:x86_64-linux",
+      "component": "",
+      "reason": "Development, checking or documentation tooling; no code from this input is included in the Roc source bundle."
+    },
+    {
+      "input": "program:roc-policy:aarch64-linux",
+      "component": "",
+      "reason": "Development, checking or documentation tooling; no code from this input is included in the Roc source bundle."
+    },
+    {
+      "input": "program:roc-policy:aarch64-darwin",
+      "component": "",
+      "reason": "Development, checking or documentation tooling; no code from this input is included in the Roc source bundle."
+    },
+    {
       "input": "roc-package:9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC",
       "component": "",
       "reason": "Development, checking or documentation tooling; no code from this input is included in the Roc source bundle."

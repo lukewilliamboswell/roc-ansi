@@ -50,30 +50,12 @@ main! = |_args| {
 # The package compiler floats, so nothing outside scripts/ names a compiler.
 # Each script names the tooling compiler, and Blueprint.roc is the authority:
 # someone who runs a script with another `roc` is then told why it misbehaves.
+# The shared roc-policy utility checks this, and that every script dependency
+# is declared under RocPackages. The shared release workflow checks out its own
+# scripts into .roc-automation/, which are not this repository's.
 check_compiler_pins! = || {
 	Script.section!("Compiler pins")?
-	for stale in [".roc-version", ".github/roc-nightly.json"] {
-		if Path.exists!(Path.utf8(stale))? {
-			return Script.fail!("${stale} must not exist: this repository does not pin the package compiler")
-		}
-	}
-	for directory in ["package", "examples", "fuzz", "tests"] {
-		for file in Files.roc_sources!(Path.utf8(directory))? {
-			if Headers.has_roc_pin(file.source) {
-				return Script.fail!("${Path.display(file.path)}: remove the `roc:` header field")
-			}
-		}
-	}
-	tag = match Headers.stable_tag(Path.read_utf8!("Blueprint.roc")?) {
-		Ok(value) => value
-		Err(NoStableCompiler) => return Script.fail!("Blueprint.roc does not name roc-stable with Fetch(\"roc-stable\", roc_release(\"<version>\"))")
-	}
-	for file in Files.roc_sources!("scripts")?.keep_if(|script| Headers.is_app(script.source)) {
-		if Headers.roc_pin(file.source) != Ok(tag) {
-			return Script.fail!("${Path.display(file.path)}: the app header must declare roc: \"${tag}\", the roc-stable release in Blueprint.roc")
-		}
-	}
-	Script.pass!("only the scripts name a compiler, and it is ${tag}")
+	Script.command("roc-policy").run!(["check-pins", "--root", ".", "--exclude", ".roc-automation/**"])
 }
 
 check_scripts! = |roc_stable| {
@@ -127,5 +109,5 @@ check_fuzz_targets! = |roc| {
 
 check_site! = |roc| {
 	Script.section!("Documentation site")?
-	Env.with_temp_dir!(|temporary| Site.assemble!(roc, Path.join(temporary, "site"), SkipReleaseDocs))
+	Env.with_temp_dir!(|temporary| Site.assemble!(roc, Path.join(temporary, "site")))
 }

@@ -12,44 +12,35 @@
 # `prepare-sbom`, `install-snippet` and `docs-path` tasks here.
 # The released SBOM utility is a native executable. Blueprint embeds its
 # configuration compiler independently of these environment inputs.
-app [config] { pf: platform "https://github.com/lukewilliamboswell/roc-blueprint/releases/download/0.12.0/GSb71LxYHqLohZz8jMfawWEwQcyev9ZdVC26sfsDwfq8.tar.zst" }
+app [config] { pf: platform "https://github.com/lukewilliamboswell/roc-blueprint/releases/download/0.15.0/5giAmGTfXJEHeG1gewGLv1fCGsF8cWowLJLkk7qij9di.tar.zst" }
 
 import pf.Config
+import pf.Recipes
 import pf.System
-
-# A final release of the Roc compiler from roc-lang/roc, named by its version,
-# as in `0.1.0`. The archive is kept whole: on macOS `roc` links with the
-# `darwin` directory beside it.
-roc_release : Str -> (System -> Config.Download)
-roc_release = |version|
-	|system| {
-		build = match system {
-			"x86_64-linux" => "linux_x86_64"
-			"aarch64-linux" => "linux_arm64"
-			"aarch64-darwin" => "macos_apple_silicon"
-			"x86_64-darwin" => "macos_x86_64"
-			_ => return Unavailable
-		}
-		top = "roc-${build}-${version}"
-		Archive("https://github.com/roc-lang/roc/releases/download/${version}/${top}.tar.gz", TarGz, "${top}/roc")
-	}
 
 docs_renderer : System -> Config.Download
 docs_renderer = |system| match system {
-	"x86_64-linux" | "aarch64-linux" | "aarch64-darwin" => File("https://github.com/lukewilliamboswell/roc-automation/releases/download/tools-0.10.1/roc-docs-${system.to_str()}")
+	"x86_64-linux" | "aarch64-linux" | "aarch64-darwin" => File("https://github.com/lukewilliamboswell/roc-automation/releases/download/tools-0.14.0/roc-docs-${system.to_str()}")
 	_ => Unavailable
 }
 
 sbom_binary : System -> Config.Download
 sbom_binary = |system| match system {
-	"x86_64-linux" | "aarch64-linux" | "aarch64-darwin" => File("https://github.com/lukewilliamboswell/roc-blueprint/releases/download/0.12.0/blueprint-sbom-${system.to_str()}")
+	"x86_64-linux" | "aarch64-linux" | "aarch64-darwin" => File("https://github.com/lukewilliamboswell/roc-blueprint/releases/download/0.15.0/blueprint-sbom-${system.to_str()}-0.15.0")
+	_ => Unavailable
+}
+
+# Checks compiler pins and script dependency headers, from a roc-automation tools release.
+policy_checker : System -> Config.Download
+policy_checker = |system| match system {
+	"x86_64-linux" | "aarch64-linux" | "aarch64-darwin" => File("https://github.com/lukewilliamboswell/roc-automation/releases/download/tools-0.14.0/roc-policy-${system.to_str()}")
 	_ => Unavailable
 }
 
 # The utility behind the shared release workflow, from a roc-automation tools release.
 release_package : System -> Config.Download
 release_package = |system| match system {
-	"x86_64-linux" | "aarch64-linux" | "aarch64-darwin" => File("https://github.com/lukewilliamboswell/roc-automation/releases/download/tools-0.10.1/release-package-${system.to_str()}")
+	"x86_64-linux" | "aarch64-linux" | "aarch64-darwin" => File("https://github.com/lukewilliamboswell/roc-automation/releases/download/tools-0.14.0/release-package-${system.to_str()}")
 	_ => Unavailable
 }
 
@@ -58,7 +49,7 @@ config = [
 	Environment(
 		"dev",
 		[
-			Programs([Fetch("roc-stable", roc_release("0.1.0"))]),
+			Programs([Fetch("roc-stable", Recipes.roc_release("0.1.0")), Fetch("roc-policy", policy_checker)]),
 			# Every bundle the scripts depend on, including dependencies of
 			# dependencies: `roc-stable deps scripts/check_all.roc` lists them.
 			RocPackages([
@@ -85,7 +76,7 @@ config = [
 	# The reviewed SBOM composition for the bundle the release workflow built.
 	Task("prepare-sbom", [Use("dev"), Run(["scripts/prepare_sbom.roc"])]),
 	Task("sbom-tool", [Use("sbom"), Run(["blueprint-sbom"])]),
-	Task("docs", [Use("docs"), Run(["roc-docs", "build", "--workspace", ".", "--docs-directory", "docs", "--entrypoint", "index.adoc", "--pdf-filename", "roc-ansi.pdf", "--site-url", "https://lukewilliamboswell.github.io/roc-ansi/"])]),
+	Task("docs", [Use("docs"), Run(["roc-docs", "build", "--workspace", ".", "--docs-directory", "docs", "--entrypoint", "index.adoc", "--pdf-filename", "roc-ansi.pdf", "--site-url", "https://lukewilliamboswell.github.io/roc-ansi/", "--repository-url", "https://github.com/lukewilliamboswell/roc-ansi"])]),
 	Task("docs-path", [Use("docs"), Run(["sh", "-c", "realpath \"$(command -v roc-docs)\""])]),
 	# The parts of the manual that depend on what is released; see docs/contributing.adoc.
 	Task("install-snippet", [Use("dev"), Run(["scripts/write_install_snippet.roc"])]),

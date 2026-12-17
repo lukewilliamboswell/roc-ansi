@@ -57,28 +57,19 @@ Release := [].{
 	docs_archive : Str -> Str
 	docs_archive = |version| "${Release.name}-docs-${version}.zip"
 
-	## Pick the documentation archive out of the asset names of the release
-	## `version`. Releases up to 0.13.1 attached a `.tar.gz` instead of a `.zip`.
-	find_docs_archive : Str, List(Str) -> [Zip(Str), LegacyTarball(Str), Missing]
-	find_docs_archive = |version, assets| {
-		legacy = "${Release.name}-docs-${version}.tar.gz"
-		if assets.contains(Release.docs_archive(version)) {
-			Zip(Release.docs_archive(version))
-		} else if assets.contains(legacy) {
-			LegacyTarball(legacy)
-		} else {
-			Missing
-		}
+	## The plan `actions/restore-release-docs` follows to assemble the site:
+	## the manual that build-docs renders into `.docs-out/site`, with the
+	## documentation archive of each of `versions` mounted under its version,
+	## published into a fresh `.docs-out/pages`. JSON, with paths relative to
+	## the repository root, where the plan is written.
+	restore_plan : List(Str) -> Str
+	restore_plan = |versions| {
+		mounts = Release.newest_first(versions).map(
+			|version|
+				"{\"mount\":\"${version}\",\"archive_root\":\"${version}\",\"source\":{\"type\":\"release\",\"repository\":\"${Release.repository}\",\"tag\":\"${version}\",\"asset_name\":\"${Release.docs_archive(version)}\"}}",
+		)
+		"{\"schema_version\":1,\"destination\":\".docs-out/pages\",\"working_tree_mounts\":[{\"mount\":\".\",\"source_dir\":\".docs-out/site\"}],\"mounts\":[${Str.join_with(mounts, ",")}]}\n"
 	}
-
-	## Whether `entry` may appear in the documentation archive of `version`:
-	## a path beneath the `version` directory that cannot escape it.
-	valid_docs_entry : Str, Str -> Bool
-	valid_docs_entry = |version, entry|
-		match Str.split_on(entry.drop_suffix("/"), "/") {
-			[first, .. as rest] => first == version and !entry.contains("\\") and rest.all(|segment| segment != "" and segment != "." and segment != "..")
-			[] => Bool.False
-		}
 
 	## The address the documentation site is served from.
 	site : Str
@@ -168,13 +159,9 @@ expect Release.find_examples_archive("0.14.0", ["Abc123.tar.zst", "roc-ansi-docs
 expect Release.find_examples_archive("0.13.1", ["roc-ansi-examples-0.13.1.tar.gz"]) == Missing
 expect Release.find_examples_archive("0.14.0", ["roc-ansi-examples-0.13.1.zip"]) == Missing
 expect Release.docs_archive("0.14.0") == "roc-ansi-docs-0.14.0.zip"
-expect Release.find_docs_archive("0.14.0", ["Abc123.tar.zst", "roc-ansi-docs-0.14.0.zip"]) == Zip("roc-ansi-docs-0.14.0.zip")
-expect Release.find_docs_archive("0.13.1", ["roc-ansi-docs-0.13.1.tar.gz", "roc-ansi-examples-0.13.1.tar.gz"]) == LegacyTarball("roc-ansi-docs-0.13.1.tar.gz")
-expect Release.find_docs_archive("0.7.0", ["Abc123.tar.zst"]) == Missing and Release.find_docs_archive("0.14.0", ["roc-ansi-docs-0.13.1.zip"]) == Missing
-expect Release.valid_docs_entry("0.14.0", "0.14.0/index.html") and Release.valid_docs_entry("0.14.0", "0.14.0/ANSI/") and Release.valid_docs_entry("0.14.0", "0.14.0")
-expect !Release.valid_docs_entry("0.14.0", "../escape") and !Release.valid_docs_entry("0.14.0", "/escape") and !Release.valid_docs_entry("0.14.0", "0.14.0/../../escape")
-expect !Release.valid_docs_entry("0.14.0", "0.13.0/index.html") and !Release.valid_docs_entry("0.14.0", "0.14.0//index.html") and !Release.valid_docs_entry("0.14.0", "0.14.0/a\\b") and !Release.valid_docs_entry("0.14.0", "")
 expect Release.install_snippet("0.14.0", sample_url, "roc-ansi-examples-0.14.0.zip").contains("\tansi: \"${sample_url}\",\n")
 expect Release.install_snippet("0.14.0", sample_url, "roc-ansi-examples-0.14.0.zip").contains("* https://lukewilliamboswell.github.io/roc-ansi/0.14.0/[API reference]\n* https://github.com/lukewilliamboswell/roc-ansi/releases/download/0.14.0/roc-ansi-examples-0.14.0.zip[Examples]")
+expect Release.restore_plan([]) == "{\"schema_version\":1,\"destination\":\".docs-out/pages\",\"working_tree_mounts\":[{\"mount\":\".\",\"source_dir\":\".docs-out/site\"}],\"mounts\":[]}\n"
+expect Release.restore_plan(["0.13.2", "0.14.0"]).contains("[{\"mount\":\"0.14.0\",\"archive_root\":\"0.14.0\",\"source\":{\"type\":\"release\",\"repository\":\"lukewilliamboswell/roc-ansi\",\"tag\":\"0.14.0\",\"asset_name\":\"roc-ansi-docs-0.14.0.zip\"}},{\"mount\":\"0.13.2\",")
 expect Release.newest_first(["0.9.0", "0.13.1", "0.10.0", "0.13.0"]) == ["0.13.1", "0.13.0", "0.10.0", "0.9.0"]
 expect Release.api_versions(["0.9.0", "0.10.0"]) == "* https://lukewilliamboswell.github.io/roc-ansi/main/[main], which is not released yet\n* https://lukewilliamboswell.github.io/roc-ansi/0.10.0/[0.10.0]\n* https://lukewilliamboswell.github.io/roc-ansi/0.9.0/[0.9.0]\n"

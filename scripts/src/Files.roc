@@ -19,13 +19,6 @@ Files := [].{
 		Ok(Files.sort_paths(found))
 	}
 
-	## Every `.roc` file beneath `directory`, with its source, sorted by path.
-	roc_sources! : Path => Try(List({ path : Path, source : Str }), _)
-	roc_sources! = |directory| {
-		paths = Files.all_files!(directory)?
-		read_sources!(paths.keep_if(|path| Files.has_ext(path, "roc")), [])
-	}
-
 	## Whether the final component of `path` ends in `.extension`.
 	has_ext : Path, Str -> Bool
 	has_ext = |path, extension| Path.ext(path).map_ok(Path.display) == Ok(extension)
@@ -52,10 +45,4 @@ walk! = |entries, found|
 				_ => Err(NotARegularFile(Path.display(path)))
 			}
 		[] => Ok(found)
-	}
-
-read_sources! = |paths, sources|
-	match paths {
-		[path, .. as rest] => read_sources!(rest, sources.append({ path, source: Path.read_utf8!(path)? }))
-		[] => Ok(sources)
 	}

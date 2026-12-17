@@ -19,8 +19,7 @@ for module types and functions, or choose your
 xref:getting-started.adoc#api-reference-for-every-version[released version's API reference].
 
 ifdef::backend-html5[]
-link:roc-ansi.pdf[Download this manual as a PDF] ·
-https://github.com/lukewilliamboswell/roc-ansi[View roc-ansi on GitHub].
+link:roc-ansi.pdf[Download this manual as a PDF].
 endif::[]
 
 .How to use this manual

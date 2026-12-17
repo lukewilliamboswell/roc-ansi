@@ -42,10 +42,10 @@ jobs:
       # The first program in the manual names the latest release's bundle URL.
       - name: Provision and measure the locked documentation renderer
         id: renderer
-        uses: lukewilliamboswell/roc-automation/actions/blueprint-tool@6c796f299012707d2e9bad23fd6449ed93f1f475 # verified manual badge evidence
+        uses: lukewilliamboswell/roc-automation/actions/blueprint-tool@c554614bc0fe370558c10845ba94e9ef355fe11e
         with:
           task: docs-path
-          label: roc-docs tools-0.10.1
+          label: roc-docs tools-0.14.0
           measure: 'true'
           output-directory: .docs-out
 
@@ -56,18 +56,26 @@ jobs:
 
       - id: docs
         name: Render the manual as a site and a PDF
-        uses: lukewilliamboswell/roc-automation/actions/build-docs@6c796f299012707d2e9bad23fd6449ed93f1f475 # verified manual badge evidence
+        uses: lukewilliamboswell/roc-automation/actions/build-docs@c554614bc0fe370558c10845ba94e9ef355fe11e
         with:
           renderer-binary: ${{ steps.renderer.outputs.binary }}
           site-url: https://lukewilliamboswell.github.io/roc-ansi/
+          repository-url: https://github.com/lukewilliamboswell/roc-ansi
           pdf-filename: roc-ansi.pdf
           docs-version: ${{ github.event_name == 'pull_request' && format('main (pull request {0})', github.event.number) || 'main' }}
 
-      - name: Add the API reference of main and of each release
+      # install-snippet wrote .release-docs.json: the rendered manual, with
+      # each published release's API reference archive mounted under its version.
+      - id: restore
+        name: Restore the API reference of each release
+        uses: lukewilliamboswell/roc-automation/actions/restore-release-docs@c554614bc0fe370558c10845ba94e9ef355fe11e
+        with:
+          manifest: .release-docs.json
+          inventory-out: ${{ runner.temp }}/release-docs-inventory.json
+
+      - name: Add the API reference of main
         env:
-          GH_TOKEN: ${{ github.token }}
-          FETCH_RELEASE_DOCS: "1"
-          SITE_OUTPUT: ${{ steps.docs.outputs.site-directory }}
+          SITE_OUTPUT: ${{ steps.restore.outputs.destination }}
         run: python3 "${{ steps.renderer.outputs.measure-script }}" --label api --metrics "$RUNNER_TEMP/docs-api.json" --output "$SITE_OUTPUT" -- blueprint run site
 
       - name: Retain documentation measurements
@@ -79,11 +87,12 @@ jobs:
             ${{ steps.renderer.outputs.metrics-path }}
             ${{ runner.temp }}/docs-preparation.json
             ${{ runner.temp }}/docs-api.json
+            ${{ runner.temp }}/release-docs-inventory.json
           retention-days: 7
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: ${{ steps.docs.outputs.site-directory }}
+          path: ${{ steps.restore.outputs.destination }}
 
   # Holds the Pages permissions, checks out nothing, and deploys the artifact
   # the build job produced.

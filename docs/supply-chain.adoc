@@ -40,8 +40,9 @@ this source SBOM does not describe their contents.
 
 Select the bundle filename from the GitHub release. Its Roc content-hash name
 and its SHA-256 are different identities: use the SHA-256 in the SBOM to check
-the delivered archive bytes. The shared workflow revision below is the one
-reviewed for 0.14.0; review a later release's workflow pin before changing it.
+the delivered archive bytes. The signing workflow is the shared release workflow
+at the full SHA that `release.yml` pins at the release commit; the commands read
+that pin, and you should review that roc-automation revision before trusting it.
 
 [source,sh]
 ----
@@ -49,7 +50,9 @@ repo=lukewilliamboswell/roc-ansi
 version=0.14.0
 bundle='<bundle filename from the release>'
 commit=$(gh api "repos/$repo/commits/$version" --jq .sha)
-automation=6c796f299012707d2e9bad23fd6449ed93f1f475
+automation=$(gh api "repos/$repo/contents/.github/workflows/release.yml?ref=$commit" \
+  --jq .content | base64 -d |
+  sed -n 's#.*/release-package\.yml@\([0-9a-f]\{40\}\).*#\1#p')
 signer=lukewilliamboswell/roc-automation/.github/workflows/release-package.yml
 
 gh release download "$version" --repo "$repo" \

@@ -24,7 +24,7 @@ Published := [].{
 	}
 
 	## The versions whose API documentation is on the site: every published
-	## release that attached a documentation archive.
+	## release that attached a documentation ZIP.
 	documented! : () => Try(List(Str), _)
 	documented! = || {
 		# One JSON object per line: every published release with its asset names.
@@ -37,7 +37,7 @@ Published := [].{
 				release.map_err(|_| UnreadableReleaseListing(line))
 			},
 		)?
-		Ok(releases.keep_if(|release| Release.valid_docs_version(release.tag) and Release.find_docs_archive(release.tag, release.assets) != Missing).map(|release| release.tag))
+		Ok(releases.keep_if(|release| Release.valid_docs_version(release.tag) and release.assets.contains(Release.docs_archive(release.tag))).map(|release| release.tag))
 	}
 
 	## The tag of the latest release, or "" when nothing has been released

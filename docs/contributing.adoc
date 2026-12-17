@@ -13,13 +13,15 @@ You need three things:
 
 * The `blueprint` command from
   https://github.com/lukewilliamboswell/roc-blueprint[roc-blueprint], at the
-  release named by the platform URL at the top of `Blueprint.roc`. Download the
-  binary for your system from that release and check it against the release's
-  `blueprint.sha256`, make it executable and put it on `PATH`.
+  release named by the platform URL at the top of `Blueprint.roc`. Install it
+  with the release's
+  https://lukewilliamboswell.github.io/roc-blueprint/getting-started.html#install-blueprint[installer],
+  which checks the binary against `blueprint.sha256`; if another release is
+  active, switch with `blueprint-install --use <version>`.
 * A current Roc https://github.com/roc-lang/nightlies/releases[nightly] on your
   `PATH` as `roc`.
 * The host tools listed in `Expect` in `Blueprint.roc`: `chmod`, `gh`, `git`,
-  `gzip`, `realpath`, `sh`, `shasum`, `tar`, `test`, `touch`, `unzip` and `zip`.
+  `env`, `gzip`, `realpath`, `sh`, `shasum`, `tar`, `touch`, `unzip` and `zip`.
 
 Nix is not needed. The file and archive tools supplied by Linux and macOS
 work; GNU coreutils is not required. Install GitHub CLI (`gh`) separately.
@@ -51,11 +53,10 @@ Nothing pins a compiler for the package or the examples. Each script names
 `roc-stable`'s release in its `roc` header field, so that running one with a
 different compiler says why it misbehaves.
 
-The released SBOM utility is a checksum-locked native executable from Blueprint
-0.12.0. `blueprint run prepare-sbom` checks the source and prepares reviewed
+`blueprint run prepare-sbom` checks the source and prepares the reviewed
 composition. The release workflow uses the shared `sbom-sidecars` action to
-generate and check the sidecars; `blueprint run sbom-tool` exposes the native
-tool for local inspection. Blueprint embeds its configuration compiler.
+generate and check the sidecars; `blueprint run sbom-tool` runs the locked
+native SBOM utility from the same Blueprint release for local inspection.
 
 == Run the checks
 
@@ -192,8 +193,8 @@ released into `docs/generated/`, which needs `gh` to be authenticated. The
 second renders HTML and chapter Markdown into `.docs-out/site`, and the PDF
 into `.docs-out/roc-ansi.pdf`. The last adds the
 API reference for `main` and serves the site on a free port, or the one named
-by `SITE_PORT`; with `FETCH_RELEASE_DOCS=1` it also restores the API reference
-of every release.
+by `SITE_PORT`. Released versions' API reference is restored only by the
+`Documentation` workflow.
 
 == Write documentation
 
