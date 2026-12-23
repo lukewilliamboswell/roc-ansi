@@ -1,10 +1,5 @@
 = Maintain and release
 
-This chapter is for a maintainer: what each workflow shows, how the tooling is
-updated, and how a release is made. The repository follows the
-https://lukewilliamboswell.github.io/roc-automation/[roc-automation manual],
-which gives the reasons behind each practice.
-
 == What each workflow shows
 
 [cols="1,2,3",options="header"]
@@ -13,70 +8,41 @@ which gives the reasons behind each practice.
 
 | `release.yml`
 | Manual dispatch; pull requests as a dry run
-| The working tree passes `blueprint run check` and its examples on the latest nightly, and the exact bundle, examples archive, documentation and SBOM sidecars proposed for publication work
+| CI runs `blueprint run check` and the examples on the latest Roc release, then checks the bundle, archived examples, documentation and SBOM sidecars
 
-| `nightly.yml`
+| `compatibility.yml`
 | Daily
-| The latest release's examples archive still works on the latest nightly
+| The latest release's examples archive still works on the latest Roc release
 
 | `docs.yml`
 | Pull requests, pushes to `main`, published releases
 | The manual and site build; `main` and a final release deploy them
 |===
 
-`release.yml` is a thin caller of roc-automation's shared
-https://lukewilliamboswell.github.io/roc-automation/workflows.html#the-shared-release-workflow-for-a-pure-package[release workflow]
-at a full commit SHA. The shared workflow owns the jobs; this repository owns
-its package, examples, `tests/spec.json`, notes and the Blueprint tasks the
-workflow calls: `check`, `prepare-sbom`, `install-snippet` and `docs-path`.
-The required status checks are `Release / Build and test the source` and
-`Release / Test the release candidate (ubuntu-24.04)`.
+== Reproduce a compatibility failure
 
-The package is pure Roc, so CI uses Linux without Nix. The local setup action
-pins the reviewed roc-automation revision and selects the Blueprint release
-from the platform URL. The shared installer verifies and caches the CLI by release, system and
-executable digest. Blueprint embeds its configuration compiler; the separate
-`roc-stable` script compiler is pinned to a Roc release, and the package nightly floats.
+Open *Release compatibility* on the default branch. Set `release-tag` to the
+roc-ansi release and `roc-version` to the compiler tag from the failed run.
+Leave both fields empty to test the latest releases. For a nightly build,
+enter `latest-nightly` or an exact nightly tag as `roc-version`.
 
-Downloaded utilities and compiler archives use Blueprint's verified artifact
-cache, keyed by workflow, job, Blueprint release and lock. Extracted trees are
-recreated and verified, while Roc package sources have a separate cache. A cold
-job downloads the locked utilities; a warm job restores and verifies them.
-Changing the lock invalidates the corresponding cache key. The floating nightly
-may still need a fresh download when its version changes.
+Check the run artifacts for the selected versions, compiler output and
+results. The runner accepts examples archives from 0.13.3 onwards. Runs
+with explicit versions leave the tracking issue unchanged.
 
-SBOM generation uses the shared `sbom-sidecars` action. The `prepare-sbom`
-task checks the bundle against the committed source and writes the reviewed
-composition; the shared action owns native generation and binding. The local
-`sbom-tool` helper is provisioned through Blueprint's artifact cache.
+== Check the build tools
 
-The documentation jobs use `blueprint-tool` to resolve `docs-path` to the
-verified renderer in the store. CI reports executable digest and bytes,
-provisioning duration, native rendering time and peak RSS, output file sizes,
-and separate preparation and API generation timings. Rendering uses a
-precompiled Roc binary rather than an Asciidoctor Docker image. The site's HTML,
-PDF, Markdown and `llms.txt` come from the same AsciiDoc sources.
+CI runs on Linux without Nix. The shared installer reads the Blueprint
+version from `Blueprint.roc` and verifies the CLI digest. To investigate a
+slow build, check the cache key against the workflow, job, Blueprint version
+and lock file. The documentation job uploads timings, peak memory use and
+output sizes in its `docs-metrics-build` artifact.
 
-`nightly.yml` delegates to roc-automation's pinned published-release workflow
-on one Linux runner, without Blueprint or Nix prerequisites. Release 0.13.3 is
-the first archive with the canonical examples specification required by this
-runner. `schema_version` identifies the JSON format; examples have no separate
-version and are captured with the package release. Earlier archives remain
-immutable and cannot be tested by this runner.
-
-The shared runner verifies the release asset's identity, validates its declared
-bundle dependencies, and preserves stdout and stderr from successful compiler
-commands. Only complete evidence from every declared runner establishes a
-compatibility pass. Setup failures, timeouts and missing results cannot close
-the tracking issue. The shared workflow serializes runs and isolates issue
-write permissions from example execution.
-
-Dispatch `nightly.yml` with `nightly-tag`, `release-tag`, or both to reproduce a
-specific final release/compiler pair. Empty inputs resolve the latest pair.
-Exact overrides are diagnostic runs and do not update the tracking issue.
-The shared workflow runs only from the default branch; dispatching a PR branch
-is not a compatibility test. Inspect selection, per-target diagnostics and the
-aggregate result artifacts on the completed run.
+To inspect the SBOM locally, run `blueprint run prepare-sbom` with the
+release environment variables listed in `scripts/prepare_sbom.roc`.
+The task compares the bundle with committed source and writes
+`dist/sbom-composition.json`. The shared `sbom-sidecars` action generates
+and verifies the sidecars.
 
 == Update the tooling
 

@@ -7,6 +7,7 @@ app [main!] {
 import cli.OsStr
 import cli.Path
 import src/Files
+import src/Release
 import src/Script
 import src/Text
 
@@ -53,8 +54,9 @@ main! = |_args| {
 	git.run!(["diff", "--quiet", "HEAD", "--", "package", "LICENSE"])?
 	commit = git.capture_utf8!(["rev-parse", "HEAD"], ".")?.trim()
 	compiler = roc.capture_utf8!(["version"], ".")?.trim().drop_prefix("Roc compiler version ")
-	if !compiler.starts_with("nightly-") or !Text.is_plain(compiler, "-.") {
-		return Script.fail!("source SBOM requires an identifiable released nightly compiler")
+	compiler_url = match Release.compiler_url(compiler) {
+		Ok(link) => link
+		Err(_) => return Script.fail!("source SBOM requires a Roc release version or nightly tag")
 	}
 	compiler_path = Script.command("sh").capture_utf8!(["-c", "realpath \"$(command -v roc)\""], ".")?.trim()
 	compiler_sha = digest!(Path.utf8(compiler_path))?
@@ -101,6 +103,7 @@ main! = |_args| {
 		.replace_each("@BUNDLE_URL@", url)
 		.replace_each("@BUNDLE_SHA256@", digest)
 		.replace_each("@COMPILER_SHA256@", compiler_sha)
+		.replace_each("@COMPILER_URL@", compiler_url)
 		.replace_each("@COMPILER@", compiler)
 	match Str.split_last(Path.display(output), "/") {
 		Ok({ before, .. }) => Path.create_all!(Path.utf8(before))?

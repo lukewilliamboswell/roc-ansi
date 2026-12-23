@@ -1,13 +1,12 @@
 = Get started
 
-This chapter takes you from nothing to a program that prints coloured text. You
-need a current Roc https://github.com/roc-lang/nightlies/releases[nightly]
-installed as `roc`.
+Install the https://github.com/roc-lang/roc/releases/latest[latest Roc release]
+as `roc`.
 
 == Add the package
 
-A Roc application names its packages in its header, each by the URL of a
-release. Save this as `hello.roc`:
+Save this program as `hello.roc`. The `ansi` entry in the header tells Roc
+which release to download.
 
 include::generated/latest-release.adoc[]
 

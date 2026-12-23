@@ -1,4 +1,4 @@
-name: Nightly compatibility
+name: Release compatibility
 
 # Examples archives from package release 0.13.3 use the canonical specification.
 # The shared workflow selects one immutable release/compiler pair and owns
@@ -8,8 +8,8 @@ on:
     - cron: "7 13 * * *"
   workflow_dispatch:
     inputs:
-      nightly-tag:
-        description: "Exact nightly tag for a diagnostic rerun; empty resolves latest"
+      roc-version:
+        description: "Roc version or nightly tag (default latest release, latest-nightly for the newest nightly)"
         type: string
         default: ""
       release-tag:
@@ -24,8 +24,8 @@ jobs:
     permissions:
       contents: read
       issues: write
-    uses: lukewilliamboswell/roc-automation/.github/workflows/nightly-compatibility.yml@c554614bc0fe370558c10845ba94e9ef355fe11e
+    uses: lukewilliamboswell/roc-automation/.github/workflows/release-compatibility.yml@5972e4b0211283afbe4dc159477dc81e0975ac76
     with:
-      nightly-tag: ${{ inputs.nightly-tag || '' }}
+      roc-version: ${{ inputs.roc-version || '' }}
       release-tag: ${{ inputs.release-tag || '' }}
       runners: '["ubuntu-24.04"]'

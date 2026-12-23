@@ -70,9 +70,7 @@ Script := [].{
 	roc_stable! : () => Try(Command, _)
 	roc_stable! = || compiler!("ROC_STABLE", "roc-stable")
 
-	## The compiler the package and examples are checked with: the `roc` on
-	## PATH, which is meant to be the latest nightly. It is never the tooling
-	## compiler.
+	## The package and examples use the `roc` on PATH.
 	roc! : () => Try(Command, _)
 	roc! = || Ok(Script.command("roc"))
 

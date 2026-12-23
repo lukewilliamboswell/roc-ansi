@@ -58,11 +58,9 @@ xref:examples.adoc#learn-from-the-examples[Learn from the examples].
 
 == Compatibility
 
-roc-ansi follows Roc's nightly compiler. Each release is built and tested with
-one nightly, named in its release notes. The latest release is tested
-against the latest nightly every day, and a failure is fixed by a patch
-release. Use the latest release with a current
-https://github.com/roc-lang/nightlies/releases[nightly].
+Use the https://github.com/roc-lang/roc/releases/latest[latest Roc release].
+Every day, CI runs the examples from the latest roc-ansi release against that
+compiler. To reproduce a build, use the compiler listed in the release notes.
 
 == Where to ask and report
 
