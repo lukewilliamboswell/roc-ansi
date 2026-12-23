@@ -20,7 +20,7 @@ import src/Site
 ##
 ## Two compilers take part. `roc-stable`, pinned by Blueprint.roc, runs this
 ## script and checks the other scripts. The package and the fuzz targets are
-## checked with the `roc` on PATH, which is meant to be the latest nightly. The
+## checked with the `roc` on PATH, which is meant to be the latest Roc release. The
 ## examples, the bundle and the archives are the shared release workflow's job:
 ## `release-package test-examples` runs the examples against the working tree.
 main! = |_args| {

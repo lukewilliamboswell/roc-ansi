@@ -33,19 +33,16 @@ jobs:
       - name: Install blueprint without Nix
         uses: ./.github/actions/setup-blueprint
 
-      - name: Install the latest Roc nightly
-        uses: roc-lang/setup-roc@30af91a173612e462a5df47f3b697c53c211f48c
-        with:
-          version: nightly
-          download-method: asset-api
+      - name: Install the latest Roc release
+        uses: lukewilliamboswell/roc-automation/actions/setup-roc@5972e4b0211283afbe4dc159477dc81e0975ac76
 
       # The first program in the manual names the latest release's bundle URL.
       - name: Provision and measure the locked documentation renderer
         id: renderer
-        uses: lukewilliamboswell/roc-automation/actions/blueprint-tool@c554614bc0fe370558c10845ba94e9ef355fe11e
+        uses: lukewilliamboswell/roc-automation/actions/blueprint-tool@5972e4b0211283afbe4dc159477dc81e0975ac76
         with:
           task: docs-path
-          label: roc-docs tools-0.14.0
+          label: roc-docs tools-0.15.0
           measure: 'true'
           output-directory: .docs-out
 
@@ -56,7 +53,7 @@ jobs:
 
       - id: docs
         name: Render the manual as a site and a PDF
-        uses: lukewilliamboswell/roc-automation/actions/build-docs@c554614bc0fe370558c10845ba94e9ef355fe11e
+        uses: lukewilliamboswell/roc-automation/actions/build-docs@5972e4b0211283afbe4dc159477dc81e0975ac76
         with:
           renderer-binary: ${{ steps.renderer.outputs.binary }}
           site-url: https://lukewilliamboswell.github.io/roc-ansi/
@@ -68,7 +65,7 @@ jobs:
       # each published release's API reference archive mounted under its version.
       - id: restore
         name: Restore the API reference of each release
-        uses: lukewilliamboswell/roc-automation/actions/restore-release-docs@c554614bc0fe370558c10845ba94e9ef355fe11e
+        uses: lukewilliamboswell/roc-automation/actions/restore-release-docs@5972e4b0211283afbe4dc159477dc81e0975ac76
         with:
           manifest: .release-docs.json
           inventory-out: ${{ runner.temp }}/release-docs-inventory.json

@@ -25,7 +25,7 @@
       "id": "compiler",
       "name": "roc",
       "version": "@COMPILER@",
-      "identity": "https://github.com/roc-lang/nightlies/releases/tag/@COMPILER@",
+      "identity": "@COMPILER_URL@",
       "download": "NOASSERTION",
       "sha256": "@COMPILER_SHA256@"
     },

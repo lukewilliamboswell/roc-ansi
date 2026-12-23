@@ -24,6 +24,17 @@ Release := [].{
 			Err(_) => core_version(value)
 		}
 
+	## GitHub release page for the compiler recorded in the source SBOM.
+	compiler_url : Str -> Try(Str, [InvalidCompiler])
+	compiler_url = |version|
+		if Release.valid_version(version) {
+			Ok("https://github.com/roc-lang/roc/releases/tag/${version}")
+		} else if version.starts_with("nightly-") and Text.is_plain(version.drop_prefix("nightly-"), "-._") {
+			Ok("https://github.com/roc-lang/nightlies/releases/tag/${version}")
+		} else {
+			Err(InvalidCompiler)
+		}
+
 	## Whether `value` is a version that has API documentation: exactly `x.y.z`.
 	valid_docs_version : Str -> Bool
 	valid_docs_version = |value| core_version(value)
@@ -165,3 +176,9 @@ expect Release.restore_plan([]) == "{\"schema_version\":1,\"destination\":\".doc
 expect Release.restore_plan(["0.13.2", "0.14.0"]).contains("[{\"mount\":\"0.14.0\",\"archive_root\":\"0.14.0\",\"source\":{\"type\":\"release\",\"repository\":\"lukewilliamboswell/roc-ansi\",\"tag\":\"0.14.0\",\"asset_name\":\"roc-ansi-docs-0.14.0.zip\"}},{\"mount\":\"0.13.2\",")
 expect Release.newest_first(["0.9.0", "0.13.1", "0.10.0", "0.13.0"]) == ["0.13.1", "0.13.0", "0.10.0", "0.9.0"]
 expect Release.api_versions(["0.9.0", "0.10.0"]) == "* https://lukewilliamboswell.github.io/roc-ansi/main/[main], which is not released yet\n* https://lukewilliamboswell.github.io/roc-ansi/0.10.0/[0.10.0]\n* https://lukewilliamboswell.github.io/roc-ansi/0.9.0/[0.9.0]\n"
+
+expect Release.compiler_url("0.1.0") == Ok("https://github.com/roc-lang/roc/releases/tag/0.1.0")
+expect Release.compiler_url("nightly-2026-12-09-43f9ac8") == Ok("https://github.com/roc-lang/nightlies/releases/tag/nightly-2026-12-09-43f9ac8")
+expect Release.compiler_url("dev") == Err(InvalidCompiler)
+expect Release.compiler_url("nightly-") == Err(InvalidCompiler)
+expect Release.compiler_url("nightly-../foo") == Err(InvalidCompiler)
